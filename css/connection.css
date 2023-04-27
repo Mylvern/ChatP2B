@@ -1,0 +1,37 @@
+html * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: rgb(168, 168, 168);
+}
+
+h1{
+    width: 100%;
+    text-align: center;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+input[type=submit] {
+    padding: 2px;
+}
+
+input[type=text], input[type=password] {
+    background-color: white;
+}
+
+label {
+    color: #000000;
+}
+
+form {
+    margin-top: 10%;
+}
