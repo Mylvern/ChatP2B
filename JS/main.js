@@ -1,6 +1,6 @@
 import {Player} from "./Classes/Player.js";
 
-const canvas = document.querySelector("canvas");
+const canvas = $("canvas")
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
 const IMG_WIDTH = 80;
 const IMG_HEIGHT = 80;
@@ -31,8 +31,6 @@ document.addEventListener('keydown', e =>
 }) 
 
 const ctx = canvas.getContext("2d");
-ctx.fillStyle = "black";
-ctx.fillRect(700, 100, 100, 100);
 function playerMovement()
 {
     console.log(player.position.x)
@@ -60,7 +58,7 @@ function playerMovement()
     img.src = player.img
     ctx.drawImage(img, player.position.x, player.position.y, IMG_WIDTH, IMG_HEIGHT)
     // Sets the writing color to the given color
-    ctx.fillStyle = "rgba(255,255,255, 0.3)";
+    ctx.fillStyle = "rgba(200,200,200, 0.25)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (collision(player, player2))
     {
@@ -82,13 +80,6 @@ function drawCircle()
     const img = new Image()
     img.src = player.img
     ctx.drawImage(img, player2.position.x, player2.position.y, IMG_WIDTH, IMG_HEIGHT)
-    // Sets the fill color to the color given
-    ctx.fillStyle = `rgb(0,0,0)`
-    ctx.fill();
-    // Sets the writing color to the given color
-    ctx.strokeStyle = `rgb(0,0,0)`
-    ctx.stroke();
-
 }
 
 function collision(box1, box2)
@@ -137,7 +128,7 @@ function ConfirmDialog(message) {
           Yes: function() {
             // $(obj).removeAttr('onclick');                                
             // $(obj).parents('.Parent').remove();
-  
+            $('.chat-box').css("display", "block");
             $(this).dialog("close");
           },
           No: function() {
@@ -150,3 +141,5 @@ function ConfirmDialog(message) {
         }
       });
   };
+
+  $()

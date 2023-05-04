@@ -1,5 +1,12 @@
 canvas {
-    margin-top: 2.5vh;
+    border: 1px solid #ccc;
+    margin: 20px auto;
+    display: block;
+}
+body {
+    background-image: url("https://live.staticflickr.com/2877/10688437793_3e44d06fba_b.jpg") !important;
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 h1
 {
@@ -19,7 +26,6 @@ h1
     max-width: 85vw;
     max-height:100vh;
     border-radius:5px;
-    box-shadow: 0px 5px 35px 9px #ccc;
   }
   .chat-box-toggle {
     float:right;
