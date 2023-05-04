@@ -1,6 +1,6 @@
 import {Player} from "./Classes/Player.js";
 
-const canvas = $("canvas")
+const canvas = document.querySelector("canvas")
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
 const IMG_WIDTH = 80;
 const IMG_HEIGHT = 80;
@@ -142,7 +142,7 @@ function ConfirmDialog(message) {
       });
   };
 
-  $(function() {
+ $(function() {
     var INDEX = 0; 
     $("#chat-submit").click(function(e) {
       e.preventDefault();
