@@ -1,7 +1,9 @@
 const canvas = document.querySelector("canvas");
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
-const IMG_WIDTH = 50;
-const IMG_HEIGHT = 50;
+const IMG_WIDTH = 80;
+const IMG_HEIGHT = 80;
+const url = new URL(location.href)
+const imgSrc = url.searchParams.get("image");
 document.addEventListener('keydown', e =>
 {
     switch (e.key.toLowerCase()) {
@@ -51,10 +53,10 @@ function draw()
         y = canvas.height - IMG_HEIGHT
     }
     img = new Image()
-    img.src = "../img/avatar.jpg"
+    img.src = imgSrc
     ctx.drawImage(img, x, y, IMG_WIDTH, IMG_HEIGHT)
     // Sets the writing color to the given color
-    ctx.fillStyle = "rgba(255,255,255, 0.5)";
+    ctx.fillStyle = "rgba(255,255,255, 0.3)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     requestAnimationFrame(draw)
 }
