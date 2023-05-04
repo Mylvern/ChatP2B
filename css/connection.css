@@ -18,6 +18,8 @@ ul {
 li {
     margin-top: 10px;
     margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
 }
 
 input[type=submit] {
@@ -35,3 +37,14 @@ label {
 form {
     margin-top: 10%;
 }
+
+.images:hover {
+    border-radius: 180px;
+    border: #505050 solid 1px;
+}
+
+.images {
+    width: 150px;
+    height: 150px;
+}
+
