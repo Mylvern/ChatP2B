@@ -30,6 +30,7 @@ form.addEventListener('submit', (e) => {
         if (password.trim() === "")
         {
             alert("Please enter a password")
+            return;
         }
 
         
