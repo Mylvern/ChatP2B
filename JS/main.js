@@ -96,7 +96,7 @@ function collision(box1, box2)
 }
 
 function ConfirmDialog(message) {
-    $('<div></div>').appendTo('body')
+    const dialog = $('<div></div>').appendTo('body')
       .html('<div><h6>' + message + '?</h6></div>')
       .dialog({
         position: {
@@ -127,6 +127,7 @@ function ConfirmDialog(message) {
           $(this).remove();
         }
       });
+      setTimeout(() => {dialog.remove()}, 5000)
   };
 
  $(function() {
