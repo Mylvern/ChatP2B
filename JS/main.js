@@ -4,64 +4,70 @@ const canvas = document.querySelector("canvas")
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
 const IMG_WIDTH = 80;
 const IMG_HEIGHT = 80;
+const radius = 50;
 let isCollisionAllowed = true;
+let keyPress = true;
 const url = new URL(location.href)
 const player = new Player(url.searchParams.get("image"), {x:0, y:100},IMG_WIDTH)
 const player2 = new Player(url.searchParams.get("image"), {x:400, y:100},IMG_WIDTH)
+const img = new Image()
+img.src = player.img
+
 document.addEventListener('keydown', e =>
 {
+  if (keyPress)
+  {
     switch (e.key.toLowerCase()) {
-        case 'w':
-            player.position.y -= DISTANCE_MOVED_ON_KEYPRESS
-            playerMovement()
-            break;
-        case 'a':
-            player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
-            playerMovement()
-            break;
-        case 's':
-            player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
-            playerMovement()
-            break;
-        case 'd':
-            player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
-            playerMovement()
-            break;
-    }
+      case 'w':
+          player.position.y -= DISTANCE_MOVED_ON_KEYPRESS
+          playerMovement()
+          break;
+      case 'a':
+          player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+          playerMovement()
+          break;
+      case 's':
+          player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+          playerMovement()
+          break;
+      case 'd':
+          player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+          playerMovement()
+          break;
+  }
+  }
 }) 
 
 const ctx = canvas.getContext("2d");
+
 function playerMovement()
 {
+    ctx.fillStyle = "rgb(255,255,255)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     console.log(player.position.x)
-    drawCircle()
     if (player.position.x < 0)
     {
         player.position.x = 0;
-        return
     }
     if (player.position.x > canvas.width - IMG_WIDTH)
     {
         player.position.x = canvas.width - IMG_WIDTH
-        return
     }
     if (player.position.y < 0)
     {
         player.position.y = 0
-        return
     }
     if (player.position.y > canvas.height - IMG_HEIGHT)
     {
         player.position.y = canvas.height - IMG_HEIGHT
     }
-    const img = new Image()
-    img.src = player.img
+
+    drawCircle()
     ctx.drawImage(img, player.position.x, player.position.y, IMG_WIDTH, IMG_HEIGHT)
     // Sets the writing color to the given color
-    ctx.fillStyle = "rgba(200,200,200, 0.25)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (collision(player, player2))
     {
+        console.log("collision")
         if (isCollisionAllowed)
         {
             // showNotificationBar("Do you want to accept the message ?", 5000, "yellow", "black");
@@ -72,7 +78,9 @@ function playerMovement()
             }, 5000)
         }
     }
-    requestAnimationFrame(playerMovement)
+}
+img.onload = () => {
+    playerMovement()
 }
 
 function drawCircle()
@@ -84,30 +92,8 @@ function drawCircle()
 
 function collision(box1, box2)
 {
-    return box1.position.x + box1.width >= box2.position.x
+    return (box1.position.x - box2.position.x > img.width / 5.75 * -2 && box1.position.x - box2.position.x < img.width / 5.75 * 2) && (box1.position.y - box2.position.y > img.width / 5.75 * -2 && box1.position.y - box2.position.y < img.width / 5.75 * 2); 
 }
-drawCircle()
-playerMovement()
-
-// function showNotificationBar(message, duration, bgColor, txtColor, height) {
- 
-//     /*set default values*/
-//     duration = typeof duration !== 'undefined' ? duration : 1500;
-//     bgColor = typeof bgColor !== 'undefined' ? bgColor : "#F4E0E1";
-//     txtColor = typeof txtColor !== 'undefined' ? txtColor : "#A42732";
-//     height = typeof height !== 'undefined' ? height : 40;
-//     /*create the notification bar div if it doesn't exist*/
-//     if ($('#notification-bar').size() == 0) {
-//         var HTMLmessage = "<div class='notification-message' style='text-align:center; line-height: " + height + "px;'> " + message + " </div>";
-//         $('body').prepend("<div id='notification-bar' style='display:none; width:100%; height:" + height + "px; background-color: " + bgColor + "; position: fixed; z-index: 100; color: " + txtColor + ";border-bottom: 1px solid " + txtColor + ";'>" + HTMLmessage + "</div>");
-//     }
-//     /*animate the bar*/
-//     $('#notification-bar').slideDown(function() {
-//         setTimeout(function() {
-//             $('#notification-bar').slideUp(function() {});
-//         }, duration);
-//     });
-// }
 
 function ConfirmDialog(message) {
     $('<div></div>').appendTo('body')
@@ -129,6 +115,7 @@ function ConfirmDialog(message) {
             // $(obj).removeAttr('onclick');                                
             // $(obj).parents('.Parent').remove();
             $('.chat-box').css("display", "block");
+            keyPress = false;
             $(this).dialog("close");
           },
           No: function() {
@@ -161,9 +148,9 @@ function ConfirmDialog(message) {
             value: 'new'
           }
         ];
-      setTimeout(function() {      
-        generate_message(msg, 'user');  
-      }, 1000)
+      // setTimeout(function() {      
+      //   generate_message(msg, 'user');  
+      // }, 1000)
       
     })
     
@@ -172,7 +159,7 @@ function ConfirmDialog(message) {
       var str="";
       str += "<div id='cm-msg-"+INDEX+"' class=\"chat-msg "+type+"\">";
       str += "          <span class=\"msg-avatar\">";
-      str += "            <img src=\"https:\/\/image.crisp.im\/avatar\/operator\/196af8cc-f6ad-4ef7-afd1-c45d5231387c\/240\/?1483361727745\">";
+      str += `            <img src=\"${player.img}\">`;
       str += "          <\/span>";
       str += "          <div class=\"cm-msg-text\">";
       str += msg;
@@ -236,6 +223,7 @@ function ConfirmDialog(message) {
     })
     
     $(".chat-box-toggle").click(function() {
+      keyPress = true;
       $("#chat-circle").toggle('scale');
       $(".chat-box").toggle('scale');
     })
