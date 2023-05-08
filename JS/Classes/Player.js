@@ -1,15 +1,27 @@
 export class Player {
     #img
+    #name
     #position
     #width
     #height
 
-    constructor (img, position, width, height)
+    constructor (img, name, position, width, height)
     {
         this.#img = img
+        this.#name = name;
         this.#position = position
         this.#width = width
         this.#height = height
+    }
+
+    get name ()
+    {
+        return this.#name;
+    }
+
+    set name (name)
+    {
+        this.#name = name;
     }
 
     get height ()

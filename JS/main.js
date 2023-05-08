@@ -8,30 +8,66 @@ const IMG_HEIGHT = 80;
 let isCollisionAllowed = true;
 let keyPress = true;
 const url = new URL(location.href)
-const player = new Player(url.searchParams.get("image"), {x:0, y:100},IMG_WIDTH, IMG_HEIGHT)
-const player2 = new Player(url.searchParams.get("image"), {x:400, y:100},IMG_WIDTH, IMG_HEIGHT)
+const player = new Player(url.searchParams.get("image"), "Mylvern", {x:0, y:100},IMG_WIDTH, IMG_HEIGHT)
+const player2 = new Player(url.searchParams.get("image"), "Player test",{x:400, y:100},IMG_WIDTH, IMG_HEIGHT)
 const img = new Image()
 let direction = {direction:1}
 img.src = player.img
 
-document.addEventListener('keydown', e =>
-{
+const controller = {  
+  'w': {pressed: false},
+  'a': {pressed: false},  
+  's': {pressed: false},  
+  'd': {pressed: false},
+}
+
+document.addEventListener("keydown", (e) => { 
+   if(controller[e.key]){    
+    controller[e.key].pressed = true  
+  }
   if (keyPress)
   {
-    switch (e.key.toLowerCase()) {
-      case 'w':
-          player.position.y -= DISTANCE_MOVED_ON_KEYPRESS
-          break;
-      case 'a':
-          player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
-          break;
-      case 's':
-          player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
-          break;
-      case 'd':
-          player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
-          break;
-  }
+    if ((controller['w'].pressed && controller['s'].pressed) || (controller['a'].pressed && controller['d'].pressed))
+    {
+
+    }
+    else if (controller['w'].pressed && controller['d'].pressed)
+    {
+      player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+      player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['w'].pressed && controller['a'].pressed)
+    {
+      player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+      player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['s'].pressed && controller['d'].pressed)
+    {
+      player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+      player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['s'].pressed && controller['a'].pressed)
+    {
+      player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+      player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['w'].pressed)
+    {
+      player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['a'].pressed)
+    {
+      player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['s'].pressed)
+    {
+      player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+    }
+    else if (controller['d'].pressed)
+    {
+      player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+    }
+
     player.playerMovement(ctx, canvas.width, canvas.height)
     otherPlayer(false,player2.position, direction, player2.width, player2.height)
     if (player.testCollision(player2, img.width))
@@ -46,6 +82,12 @@ document.addEventListener('keydown', e =>
             }, 5000)
         }
     }
+  }
+})
+
+document.addEventListener("keyup", (e) => {  
+  if(controller[e.key]){    
+    controller[e.key].pressed = false  
   }
 })
 
@@ -115,7 +157,7 @@ function ConfirmDialog(message) {
             of: window
           },
         modal: false,
-        title: 'Message received',
+        title: `Talk with ${player2.name}`,
         zIndex: 0,
         autoOpen: true,
         width: 'auto',
@@ -125,7 +167,6 @@ function ConfirmDialog(message) {
             // $(obj).removeAttr('onclick');                                
             // $(obj).parents('.Parent').remove();
             $('.chat-box').css("display", "block");
-            keyPress = false;
             $(this).dialog("close");
           },
           No: function() {
@@ -142,23 +183,15 @@ function ConfirmDialog(message) {
 
  $(function() {
     let INDEX = 0; 
-    $("#chat-submit").click(function(e) {
+    $(".chat-box-header").html(`Chat with ${player2.name} \r\n
+    <span class="chat-box-toggle"><i class="material-icons">close</i></span>`)
+    $("#chat-submit").on("click", function(e) {
       e.preventDefault();
       let msg = $("#chat-input").val(); 
       if(msg.trim() == ''){
         return false;
       }
       generate_message(msg, 'self');
-      let buttons = [
-          {
-            name: 'Existing User',
-            value: 'existing'
-          },
-          {
-            name: 'New User',
-            value: 'new'
-          }
-        ];
       // setTimeout(function() {      
       //   generate_message(msg, 'user');  
       // }, 1000)
@@ -184,28 +217,33 @@ function ConfirmDialog(message) {
       $(".chat-logs").append(div);
       $("#cm-msg-"+INDEX).hide().fadeIn(300);
       if(type == 'self'){
-       $("#chat-input").val('test'); 
+       $("#chat-input").val('awd'); 
       }    
       $(".chat-logs").stop().animate({ scrollTop: $(".chat-logs")[0].scrollHeight}, 1000);    
     }  
     
-    $(document).delegate(".chat-btn", "click", function() {
+    $(".chat-btn").on("click", function() {
       let value = $(this).attr("chat-value");
       let name = $(this).html();
       $("#chat-input").attr("disabled", false);
       generate_message(name, 'self');
     })
     
-    $("#chat-circle").click(function() {    
+    $("#chat-circle").on("click", function() {    
       $("#chat-circle").toggle('scale');
       $(".chat-box").toggle('scale');
     })
     
-    $(".chat-box-toggle").click(function() {
+    $("#chat-input").on("focus", () => {
+      keyPress = false;
+    })
+    $("#chat-input").on("blur", () => {
+      keyPress = true;
+    })
+    $(".chat-box-toggle").on("click", function() {
       messages.forEach(message => {
         message.remove();
       });
-      keyPress = true;
       $("#chat-circle").toggle('scale');
       $(".chat-box").toggle('scale');
     })
