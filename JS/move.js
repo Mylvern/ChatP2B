@@ -1,4 +1,4 @@
-import { move } from "./API.js";
+import { getUsers, move } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
 let keyPress = true;
@@ -15,10 +15,22 @@ let direction = {direction:1}
             'd': {pressed: false},
         }
 
-        document.addEventListener("keydown", (e) => { 
+        document.addEventListener("keydown",async (e) => { 
         moveMainCharacter(e)
         move(token, player.position.x, player.position.y)
-
+        const response = await getUsers()
+        const users = response.data.data;
+        for (let i = 0; i < users.length - 1; i++) {
+            if (users[i].username !== player.username)
+            {
+                players[i].position.x = users[i].pos_x
+                players[i].position.y = users[i].pos_y
+            }
+            else
+            {
+                i--;
+            }
+        }
         player.playerMovement(ctx, canvas.width, canvas.height)
         players.forEach(user => {
             otherPlayer(user, ctx)
@@ -45,10 +57,25 @@ let direction = {direction:1}
 
         setInterval(() => {
             checkPlayerMovement()
-        }, 1)
+        }, 10)
 
-        function checkPlayerMovement() {
+        async function checkPlayerMovement() {
+            const response = await getUsers()
+            const users = response.data.data;
+            for (let i = 0; i < users.length - 1; i++) {
+                if (users[i].username !== player.username)
+                {
+                    console.log(players)
+                    players[i].position.x = users[i].pos_x
+                    players[i].position.y = users[i].pos_y
+                }
+                else
+                {
+                    i--;
+                }
             player.playerMovement(ctx, canvas.width, canvas.height)
+
+            }
             players.forEach(user => {
                 otherPlayer(user, ctx)
                 if (user.testCollision(player, user.width / 2))
@@ -128,6 +155,8 @@ let direction = {direction:1}
             const image = new Image()
             // console.log(img);
             image.src = player.img;
+            ctx.fillStyle = "black";
+            ctx.fillText(player.name, player.position.x + 25, player.position.y - 20)
             ctx.drawImage(image, player.position.x, player.position.y, player.width, player.height)
         }
     
