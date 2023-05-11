@@ -1,10 +1,12 @@
+import { move } from "./API.js";
+import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
 let keyPress = true;
 let isCollisionAllowed = true;
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
 let direction = {direction:1}
     
-    async function movement(player, players)
+    export async function movement(ctx, canvas, player, players, token)
     {
         const controller = {  
             'w': {pressed: false},
@@ -14,12 +16,13 @@ let direction = {direction:1}
         }
 
         document.addEventListener("keydown", (e) => { 
-        moveMainCharacter(controller, player, keyPress)
+        moveMainCharacter(e)
+        move(token, player.position.x, player.position.y)
 
         player.playerMovement(ctx, canvas.width, canvas.height)
         players.forEach(user => {
-            otherPlayer(false, user.position, direction, user.width, user.height)
-            if (player.testCollision(user, IMG_WIDTH / 2))
+            otherPlayer(user, ctx)
+            if (player.testCollision(user, user.width / 2))
             {
                 console.log("collision")
                 if (isCollisionAllowed)
@@ -41,75 +44,92 @@ let direction = {direction:1}
         })
 
         setInterval(() => {
-            checkPlayerMovement(player, players)
+            checkPlayerMovement()
         }, 1)
-    }
 
-    function checkPlayerMovement(player, players) {
-        player.playerMovement(ctx, canvas.width, canvas.height)
-        players.forEach(user => {
-            otherPlayer(true, user.position, direction, user.width, user.height)
-            if (user.testCollision(player, IMG_WIDTH / 2))
-            {
-                console.log("collision")
-                if (isCollisionAllowed)
+        function checkPlayerMovement() {
+            player.playerMovement(ctx, canvas.width, canvas.height)
+            players.forEach(user => {
+                otherPlayer(user, ctx)
+                if (user.testCollision(player, user.width / 2))
                 {
-                    ConfirmDialog('Do you want to accept the message?', user);
-                    isCollisionAllowed = false;
-                    setTimeout(() => {
-                        isCollisionAllowed = true;
-                    }, 5000)
+                    console.log("collision")
+                    if (isCollisionAllowed)
+                    {
+                        ConfirmDialog('Do you want to accept the message?', user);
+                        isCollisionAllowed = false;
+                        setTimeout(() => {
+                            isCollisionAllowed = true;
+                        }, 5000)
+                    }
+                }
+            })
+        }
+
+        function moveMainCharacter(e)
+        {
+            if(controller[e.key]){    
+                controller[e.key].pressed = true  
+            }
+            if (keyPress)
+            {
+                if ((controller['w'].pressed && controller['s'].pressed) || (controller['a'].pressed && controller['d'].pressed))
+                {
+
+                }
+                else if (controller['w'].pressed && controller['d'].pressed)
+                {
+                    player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+                    player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['w'].pressed && controller['a'].pressed)
+                {
+                    player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+                    player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['s'].pressed && controller['d'].pressed)
+                {
+                    player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+                    player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['s'].pressed && controller['a'].pressed)
+                {
+                    player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+                    player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['w'].pressed)
+                {
+                    player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['a'].pressed)
+                {
+                    player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['s'].pressed)
+                {
+                    player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
+                }
+                else if (controller['d'].pressed)
+                {
+                    player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
                 }
             }
-        })
+        }
+
     }
 
-    function moveMainCharacter(controller, player)
-    {
-        if(controller[e.key]){    
-            controller[e.key].pressed = true  
-        }
-        if (keyPress)
+    /**
+     * 
+     * @param {Player} player 
+     * @param {CanvasRenderingContext2D} ctx 
+     */
+    export function otherPlayer(player, ctx)
         {
-            if ((controller['w'].pressed && controller['s'].pressed) || (controller['a'].pressed && controller['d'].pressed))
-            {
-
-            }
-            else if (controller['w'].pressed && controller['d'].pressed)
-            {
-                player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
-                player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['w'].pressed && controller['a'].pressed)
-            {
-                player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
-                player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['s'].pressed && controller['d'].pressed)
-            {
-                player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
-                player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['s'].pressed && controller['a'].pressed)
-            {
-                player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
-                player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['w'].pressed)
-            {
-                player.position.y-=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['a'].pressed)
-            {
-                player.position.x-=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['s'].pressed)
-            {
-                player.position.y+=DISTANCE_MOVED_ON_KEYPRESS
-            }
-            else if (controller['d'].pressed)
-            {
-                player.position.x+=DISTANCE_MOVED_ON_KEYPRESS
-            }
+            const image = new Image()
+            // console.log(img);
+            image.src = player.img;
+            ctx.drawImage(image, player.position.x, player.position.y, player.width, player.height)
         }
-    }
+    
+
+    

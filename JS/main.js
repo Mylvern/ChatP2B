@@ -1,5 +1,6 @@
 import { Player } from "./Classes/Player.js";
-import { connect, getUsers } from "./API.js";
+import { connect, getUsers, move } from "./API.js";
+import { movement, otherPlayer } from "./move.js";
 
 const form = document.querySelector('form');
 let token = "";
@@ -38,7 +39,7 @@ form.addEventListener('submit', async (e) => {
           return;
       }
       const connection = await connect(username, password)
-      let token = connection.data
+      let token = connection.data.token
       if (connection["error"] === "")
       {
         $("#game-page").css("display", "block");
@@ -47,67 +48,28 @@ form.addEventListener('submit', async (e) => {
         const ctx = canvas.getContext("2d");
         const IMG_WIDTH = 80;
         const IMG_HEIGHT = 80;
-        const player = new Player(image, "Mylvern", {x:0, y:100},IMG_WIDTH, IMG_HEIGHT)
         const players = [];
         const users = await getUsers();
         users.data.data.forEach((user) =>{
-          players.push(new Player(image, user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT))
-        })
-        const moving = await fetch("https://edu.pellaux.net/m294/chat-p2b/move.php", {
-          method:"POST",
-          body: JSON.stringify({
-            pos_x:player.position.x,
-            pos_y:player.position.y
-          }),
-          headers: {
-            "Authorization": `Bearer ${token}`
+          if (user.username !== connection.data.username)
+          {
+            players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT))
           }
-        });
-        const dataMoving = await moving.text()
-        alert(dataMoving)
+        })
+        const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT)
+        move(token, player.position.x, player.position.y)
         const img = new Image()
         img.src = player.img
-
-        
-
-        function otherPlayer(move, position, obj, width, height)
-        {
-          if (move)
-          {
-            if (obj.direction === -1)
-            {
-              position.y -= 0;
-            }
-            else if (obj.direction === 1)
-            {
-              position.y += 0 ;
-            }
-        }
-
-
-        if (position.y < 0)
-        {
-            position.y = 0
-            obj.direction = 1;
-        }
-        if (position.y > canvas.height - IMG_HEIGHT)
-        {
-            position.y = canvas.height - IMG_HEIGHT
-            obj.direction = -1;
-        }
-        const img = new Image()
-        img.src = player.img;
-        ctx.drawImage(img, position.x, position.y, width, height)
-  }
-
-
 
   img.onload = () => {
     player.playerMovement(ctx, canvas.width, canvas.height)
     players.forEach(user => {
-      otherPlayer(false, user.position, {direction:1}, user.width, user.height)
+      console.log(user)
+      otherPlayer(user, ctx)
     })
   }
+
+  movement(ctx, canvas, player, players, token)
 
   $(function(){
       let INDEX = 0;
