@@ -1,4 +1,43 @@
 import {Player} from "./Classes/Player.js";
+import { ConfirmDialog } from "./dialogs.js";
+
+const form = document.querySelector('form');
+
+let imageSelected = false;
+let image = "";
+const images = document.querySelectorAll('.images');
+
+images.forEach((element) => element.addEventListener("click", () =>{
+  imageSelected = true;
+  images.forEach((each) => {
+      each.style.border = "";
+  })
+  element.style.border = "green solid 3px";
+  element.style.borderRadius = "180px";
+  image = element.src;
+}))
+
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const data = new FormData(form);
+    if (imageSelected)
+    {
+        const username = data.get("username");
+        const password = data.get("password");
+        if (username.trim() === "")
+        {
+            alert("Please enter an username");
+            return;
+        }
+
+        if (password.trim() === "")
+        {
+            alert("Please enter a password")
+            return;
+        }
+        $("#game-page").css("display", "block");
+        $("#connection-page").css("display", "none");
 
 const canvas = document.querySelector("canvas")
 const ctx = canvas.getContext("2d");
@@ -7,9 +46,11 @@ const IMG_WIDTH = 80;
 const IMG_HEIGHT = 80;
 let isCollisionAllowed = true;
 let keyPress = true;
-const url = new URL(location.href)
-const player = new Player(url.searchParams.get("image"), "Mylvern", {x:0, y:100},IMG_WIDTH, IMG_HEIGHT)
-const player2 = new Player(url.searchParams.get("image"), "Player test",{x:400, y:100},IMG_WIDTH, IMG_HEIGHT)
+const player = new Player(image, "Mylvern", {x:0, y:100},IMG_WIDTH, IMG_HEIGHT)
+const players = [];
+for (let i = 1; i <= 4; i++) {
+  players.push(new Player(image, `Player ${i+1}`,{x:i*100, y:100},IMG_WIDTH, IMG_HEIGHT))
+}
 const img = new Image()
 let direction = {direction:1}
 img.src = player.img
@@ -69,19 +110,21 @@ document.addEventListener("keydown", (e) => {
     }
 
     player.playerMovement(ctx, canvas.width, canvas.height)
-    otherPlayer(false,player2.position, direction, player2.width, player2.height)
-    if (player.testCollision(player2, img.width))
-        {
-            console.log("collision")
-            if (isCollisionAllowed)
-            {
-                ConfirmDialog('Do you want to accept the message?');
-                isCollisionAllowed = false;
-                setTimeout(() => {
-                isCollisionAllowed = true;
-            }, 5000)
-        }
-    }
+    players.forEach(user => {
+      otherPlayer(false, user.position, direction, user.width, user.height)
+      if (player.testCollision(user, IMG_WIDTH / 2))
+      {
+          console.log("collision")
+          if (isCollisionAllowed)
+          {
+              ConfirmDialog('Do you want to accept the message?', user);
+              isCollisionAllowed = false;
+              setTimeout(() => {
+              isCollisionAllowed = true;
+              }, 5000)
+          }
+      }
+    })
   }
 })
 
@@ -93,19 +136,23 @@ document.addEventListener("keyup", (e) => {
 
 setInterval(() => {
   player.playerMovement(ctx, canvas.width, canvas.height)
-  otherPlayer(true, player2.position, direction, player2.width, player2.height)
-  if (player2.testCollision(player, img.width))
+  players.forEach(user => {
+    otherPlayer(true, user.position, direction, user.width, user.height)
+    if (user.testCollision(player, IMG_WIDTH / 2))
+    {
+        console.log("collision")
+        if (isCollisionAllowed)
         {
-            console.log("collision")
-            if (isCollisionAllowed)
-            {
-                ConfirmDialog('Do you want to accept the message?');
-                isCollisionAllowed = false;
-                setTimeout(() => {
-                isCollisionAllowed = true;
-            }, 5000)
-        }
+            ConfirmDialog('Do you want to accept the message?', user);
+            isCollisionAllowed = false;
+            setTimeout(() => {
+            isCollisionAllowed = true;
+        }, 5000)
     }
+}
+  })
+  
+
 }, 1)
 
 function otherPlayer(move, position, obj, width, height)
@@ -114,11 +161,11 @@ function otherPlayer(move, position, obj, width, height)
   {
     if (obj.direction === -1)
     {
-       position.y -= 1;
+       position.y -= 0;
     }
     else if (obj.direction === 1)
     {
-      position.y += 1;
+      position.y += 0 ;
     }
  }
 
@@ -134,7 +181,7 @@ function otherPlayer(move, position, obj, width, height)
       obj.direction = -1;
   }
   const img = new Image()
-  img.src = player2.img;
+  img.src = player.img;
   ctx.drawImage(img, position.x, position.y, width, height)
 }
 
@@ -142,48 +189,14 @@ function otherPlayer(move, position, obj, width, height)
 
 img.onload = () => {
    player.playerMovement(ctx, canvas.width, canvas.height)
-   otherPlayer(player2.position, {direction:1}, player2.width, player2.height)
+   players.forEach(user => {
+    otherPlayer(false, user.position, {direction:1}, user.width, user.height)
+   })
 }
 
-
-
-function ConfirmDialog(message) {
-    const dialog = $('<div></div>').appendTo('body')
-      .html('<div><h6>' + message + '?</h6></div>')
-      .dialog({
-        position: {
-            my: "left top",
-            at: "right top",
-            of: window
-          },
-        modal: false,
-        title: `Talk with ${player2.name}`,
-        zIndex: 0,
-        autoOpen: true,
-        width: 'auto',
-        resizable: true,
-        buttons: {
-          Yes: function() {
-            // $(obj).removeAttr('onclick');                                
-            // $(obj).parents('.Parent').remove();
-            $('.chat-box').css("display", "block");
-            $(this).dialog("close");
-          },
-          No: function() {
-
-            $(this).dialog("close");
-          }
-        },
-        close: function(event, ui) {
-          $(this).remove();
-        }
-      });
-      setTimeout(() => {dialog.remove()}, 5000)
-  };
-
- $(function() {
-    let INDEX = 0; 
-    $(".chat-box-header").html(`Chat with ${player2.name} \r\n
+ $(function(){
+    let INDEX = 0;
+    $(".chat-box-header").html(`
     <span class="chat-box-toggle"><i class="material-icons">close</i></span>`)
     $("#chat-submit").on("click", function(e) {
       e.preventDefault();
@@ -217,7 +230,7 @@ function ConfirmDialog(message) {
       $(".chat-logs").append(div);
       $("#cm-msg-"+INDEX).hide().fadeIn(300);
       if(type == 'self'){
-       $("#chat-input").val('awd'); 
+       $("#chat-input").val(''); 
       }    
       $(".chat-logs").stop().animate({ scrollTop: $(".chat-logs")[0].scrollHeight}, 1000);    
     }  
@@ -249,3 +262,10 @@ function ConfirmDialog(message) {
     })
     
   })
+    }
+    else
+    {
+      alert("Please select an image")
+    }
+})
+

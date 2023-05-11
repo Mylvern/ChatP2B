@@ -57,20 +57,22 @@ export class Player {
      * 
      * @param {Player} other 
      */
-    testCollision(other, width)
+    testCollision(other, radius)
     {
+        const dx = this.position.x - other.position.x;
+        const dy = this.position.y - other.position.y;
+        const distance = Math.sqrt(dx * dx + dy * dy)
         if (Player.constructor.prototype.isPrototypeOf(other))
         {
             throw new Error("other must be of type Player")
         }
-        return (this.position.x - other.position.x >= width / 5.75 * -2 && this.position.x - other.position.x < width / 5.75 * 2) && (this.position.y - other.position.y > width / 5.75 * -2 && this.position.y - other.position.y <= width / 5.75 * 2)
+        return distance < radius * 2;
     }
 
     playerMovement(ctx, canvasWidth, canvasHeight)
     {
         ctx.fillStyle = "rgb(255,255,255)";
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-        console.log(this.position.x)
         if (this.position.x < 0)
         {
             this.position.x = 0;
