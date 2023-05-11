@@ -1,3 +1,57 @@
+html * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+#btn-connect {
+    padding: 2px;
+    transition: 0.5s;
+}
+
+#btn-connect:hover{
+    color: white;
+    background-color: #747474;
+    transition: 0.5s;
+}
+
+input[type=text], input[type=password] {
+    background-color: white;
+}
+
+label {
+    color: white;
+}
+
+form {
+    margin-top: 10%;
+}
+
+.images:hover {
+    border-radius: 180px;
+    border: #505050 solid 3px;
+    cursor: pointer;
+}
+
+.images {
+    margin-top: 25px;
+    margin-right: 20px;
+    width: 150px;
+    height: 150px;
+}
+
 canvas {
     border: 1px solid #ccc;
     margin: 20px auto;
@@ -10,6 +64,7 @@ body {
 }
 h1
 {
+    color: white;
     height: fit-content;
     width: 100%;
     text-align: center;
