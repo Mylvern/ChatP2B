@@ -78,3 +78,30 @@ export async function move(token, x, y)
         throw new Error(ex);
     }
 }
+
+export async function getMessages(token){
+    const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/messages.php", {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    })
+
+    try
+    {
+        if (response.ok)
+        {
+            const json = await response.json()
+            return {data: json.data, error: ""}
+        }
+        else
+        {
+            const error = await response.text()
+            return {error:error}
+        }
+    }
+    catch (ex)
+    {
+        throw new Error(ex)
+    }
+}
