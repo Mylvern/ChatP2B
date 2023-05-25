@@ -18,7 +18,12 @@ let direction = {direction:1}
         moveMainCharacter(e)
         move(token, player.position.x, player.position.y)
         const response = await getUsers()
-        const users = response.data.data;
+        const error = response.error; 
+        const users = response.data;
+        if (error != "")
+        {
+            alert(error)
+        }
         let y = 0;
         for (let i = 0; i < users.length - 1; i++) {
             if (users[i].username !== player.name)
@@ -46,7 +51,7 @@ let direction = {direction:1}
                 // console.log("collision")
                 if (isCollisionAllowed)
                 {
-                    ConfirmDialog('Do you want to accept the message?', user);
+                    ConfirmDialog('Do you want to accept the message?', user, player);
                     isCollisionAllowed = false;
                     setTimeout(() => {
                     isCollisionAllowed = true;
@@ -67,7 +72,7 @@ let direction = {direction:1}
         }, 50)
         async function checkPlayerMovement(players) {
             const response = await getUsers()
-            const users = response.data.data;
+            const users = response.data;
             // console.log(players)
             let y = 0;
             for (let i = 0; i < users.length - 1; i++) {
@@ -93,7 +98,7 @@ let direction = {direction:1}
                 {
                     if (isCollisionAllowed)
                     {
-                        ConfirmDialog('Do you want to accept the message?', user);
+                        ConfirmDialog('Do you want to accept the message?', user, player);
                         isCollisionAllowed = false;
                         setTimeout(() => {
                             isCollisionAllowed = true;

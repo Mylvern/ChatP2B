@@ -1,4 +1,5 @@
-export function ConfirmDialog(message, user) {
+export function ConfirmDialog(message, user, player) {
+  console.log(player);
     const dialog = $('<div></div>').appendTo('body')
       .html('<div><h6>' + message + '?</h6></div>')
       .dialog({
@@ -20,10 +21,10 @@ export function ConfirmDialog(message, user) {
             $('.chat-box').css("display", "block");
             $("#title").html(`
             Chat with ${user.name}`)
+            player.talkingTo = user.id;
             $(this).dialog("close");
           },
           No: function() {
-
             $(this).dialog("close");
           }
         },

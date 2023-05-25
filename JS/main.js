@@ -1,11 +1,9 @@
 import { connect } from "./API.js";
-import { gameHandling } from "./test.js";
+import { gameHandling } from "./game.js";
 
 const form = document.querySelector('form');
-let token = "";
 let imageSelected = false;
-let image = "";
-const imageList = ["../img/avatar.png","../img/dolphinspongebob.png", "../img/meerkat.png", "../img/spongeBobAss.png", "../img/spongebobmonkey.png", "../img/spongebobsmile.png"]
+let image;
 const images = document.querySelectorAll('.images');
 
 // handles the image selection
@@ -39,7 +37,7 @@ form.addEventListener('submit', async (e) => {
           return;
       }
       const connection = await connect(username, password)
-      let token = connection.data.token
+      const token = connection.data.token
       if (connection["error"] === "")
       {
         // switch pages
@@ -47,7 +45,7 @@ form.addEventListener('submit', async (e) => {
         $("#connection-page").css("display", "none");
 
         // calls the method for the game handling
-        gameHandling();
+        gameHandling(connection, image, token);
       }
       else
       {

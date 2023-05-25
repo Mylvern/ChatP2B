@@ -65,11 +65,43 @@ export async function move(token, x, y)
         if (response.ok)
         {
             const json = await response.json()
-            return {data: json, error: ""}
+            return {data: json.data, error: ""}
         }
         else
         {
             const error = await response.text()
+            return {error:error};
+        }
+    }
+    catch (ex)
+    {
+        throw new Error(ex);
+    }
+}
+
+export async function sendMessage(token, contact, message)
+{
+    const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/messages.php", {
+        method:"POST",
+        body: JSON.stringify({
+            contact: contact,
+            message: message
+        }),
+        headers: {
+            "Authorization" : `Bearer ${token}`
+        }
+    });
+
+    try
+    {
+        if (response.ok)
+        {
+            const json = await response.json();
+            return {data: json.data, error: ""};
+        }
+        else
+        {
+            const error = await response.text();
             return {error:error};
         }
     }

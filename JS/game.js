@@ -1,12 +1,13 @@
 import { Player } from "./Classes/Player.js";
 import { movement, otherPlayer } from "./move.js";
-import { getUsers, move } from "./API.js";
+import { getUsers, move, sendMessage } from "./API.js";
 
 
-export async function gameHandling()
+export async function gameHandling(connection, image, token)
 {
     // Constants
     const canvas = document.querySelector("canvas")
+    const imageList = ["../img/avatar.png","../img/dolphinspongebob.png", "../img/meerkat.png", "../img/spongeBobAss.png", "../img/spongebobmonkey.png", "../img/spongebobsmile.png"]
     const ctx = canvas.getContext("2d");
     const IMG_WIDTH = 80;
     const IMG_HEIGHT = 80;
@@ -17,10 +18,10 @@ export async function gameHandling()
     users.data.forEach((user) =>{
       if (user.username !== connection.data.username)
       {
-        players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT))
+        players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT, null, user.id))
       }
     })
-    const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT, true)
+    const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT, true, connection.data.id, "")
     move(token, player.position.x, player.position.y)
     const img = new Image()
     img.src = player.img
@@ -33,10 +34,11 @@ players.forEach(user => {
 })
 }
 
+alert(token);
 movement(ctx, canvas, player, players, token)
 
 // Code from here taken online and adjusted 
-// Serves 
+// Serves to show the message HTML element
 $(function(){
   let INDEX = 0;
   $("#chat-submit").on("click", function(e) {
@@ -46,6 +48,7 @@ $(function(){
       return false;
     }
     generate_message(msg, 'self');
+    sendMessage(token, player.talkingTo, msg)
     
   })
   let messages = [];
@@ -95,6 +98,7 @@ $(function(){
     messages.forEach(message => {
       message.remove();
     });
+    player.talkingTo = "";
     $("#chat-circle").toggle('scale');
     $(".chat-box").toggle('scale');
   })

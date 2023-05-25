@@ -5,15 +5,39 @@ export class Player {
     #width
     #height
     #keyPress
+    #id
+    #talkingTo
 
-    constructor (img, name, position, width, height, keyPress)
+    constructor (img, name, position, width, height, keyPress, id, talkingTo)
     {
         this.#img = img
         this.#name = name;
         this.#position = position
         this.#width = width
         this.#height = height
-        this.#keyPress = keyPress;
+        this.#keyPress = keyPress
+        this.#id = id;
+        this.#talkingTo = talkingTo
+    }
+
+    get talkingTo ()
+    {
+        return this.#talkingTo;
+    }
+
+    set talkingTo (talkingTo)
+    {
+        this.#talkingTo = talkingTo;
+    }
+
+    get id ()
+    {
+        return this.#id
+    }
+
+    set id (id)
+    {
+        this.#id = id;
     }
 
     get keyPress ()
