@@ -89,6 +89,11 @@ export class Player {
         return this.#width
     }
 
+    set width (width)
+    {
+        this.#width = width
+    }
+
     /**
      * 
      * @param {Player} other 

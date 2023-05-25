@@ -26,6 +26,26 @@ export async function connect(username, password)
     
 }
 
+export async function getUser(id)
+{
+    const response = await fetch(`https://edu.pellaux.net/m294/chat-p2b/users.php?id=${id}`)
+    try {
+        if (response.ok)
+        {
+            const json = await response.json()
+            return {data: json.data, error: ""}
+        }
+        else
+        {
+            const error = await response.text()
+            return {error:error};
+        }
+    }
+    catch (ex)
+    {
+        throw new Error(ex);
+    }
+}
 export async function getUsers()
 {
     const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/users.php")

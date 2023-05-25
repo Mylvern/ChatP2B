@@ -1,6 +1,18 @@
-import { connect } from "./API.js";
+import { connect, getUser } from "./API.js";
+import { Player } from "./Classes/Player.js";
 import { gameHandling } from "./game.js";
 
+const token = document.cookie.split(';')[0].split('=')[1]
+if (token !== undefined)
+{
+  $("#game-page").css("display", "block");
+  $("#connection-page").css("display", "none");
+  const image = document.cookie.split(';')[2].split('=')[1]
+  const result = await getUser(document.cookie.split(';')[1].split('=')[1])
+  const player = new Player(image, result.data.username, {x:result.data.pos_x, y:result.data.pos_y}, 0, 0, true, result.data.id, "")
+  gameHandling(player, token)
+  throw new Error("Connected; Connection Script ended")
+}
 const form = document.querySelector('form');
 let imageSelected = false;
 let image;
@@ -40,12 +52,20 @@ form.addEventListener('submit', async (e) => {
       const token = connection.data.token
       if (connection["error"] === "")
       {
+        
+        if ($("#cookie")[0].checked)
+        {
+          document.cookie = `token=${token}`;
+          document.cookie = `id=${connection.data.id}`
+          document.cookie = `image=${image}`
+        }
         // switch pages
         $("#game-page").css("display", "block");
         $("#connection-page").css("display", "none");
 
         // calls the method for the game handling
-        gameHandling(connection, image, token);
+        const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, 0, 0, true, connection.data.id, "")
+        gameHandling(player, token);
       }
       else
       {

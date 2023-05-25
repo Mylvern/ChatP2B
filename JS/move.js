@@ -2,7 +2,7 @@ import { getUsers, move } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
 let isCollisionAllowed = true;
-const DISTANCE_MOVED_ON_KEYPRESS = 7;
+const DISTANCE_MOVED_ON_KEYPRESS = 15;
 let direction = {direction:1}
     
     export async function movement(ctx, canvas, player, players, token)
@@ -22,7 +22,7 @@ let direction = {direction:1}
         const users = response.data;
         if (error != "")
         {
-            alert(error)
+            throw new Error(error)
         }
         let y = 0;
         for (let i = 0; i < users.length - 1; i++) {

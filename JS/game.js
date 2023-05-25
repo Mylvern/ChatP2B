@@ -1,10 +1,10 @@
 import { Player } from "./Classes/Player.js";
 import { movement, otherPlayer } from "./move.js";
-import { getMessages, getUsers, move, sendMessage } from "./API.js";
+import { getUsers, move, sendMessage } from "./API.js";
 import { generate_message } from "./dialogs.js";
 
 
-export async function gameHandling(connection, image, token)
+export async function gameHandling(player, token)
 {
     // Constants
     const canvas = document.querySelector("canvas")
@@ -13,16 +13,26 @@ export async function gameHandling(connection, image, token)
     const IMG_WIDTH = 80;
     const IMG_HEIGHT = 80;
     const players = [];
+    player.width = IMG_WIDTH;
+    player.height = IMG_HEIGHT
 
+    $("#disconnect").on("click", () => {
+      const cookies = document.cookie.split(';')
+      cookies.forEach((cookie) => {
+        document.cookie = `${cookie.split('=')[0]}=; expires=Thu, 01 Jan 1970 00:00:00 UTC`
+        location.reload();
+      })
+    })
+    
     // Gets users
     const users = await getUsers();
     users.data.forEach((user) =>{
-      if (user.username !== connection.data.username)
+      if (user.username !== player.username)
       {
         players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT, null, user.id))
       }
     })
-    const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT, true, connection.data.id, "")
+    // const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT, true, connection.data.id, "")
     move(token, player.position.x, player.position.y)
     const img = new Image()
     img.src = player.img
@@ -35,7 +45,6 @@ players.forEach(user => {
 })
 }
 
-alert(token);
 movement(ctx, canvas, player, players, token)
 
 // Code from here taken online and adjusted 
