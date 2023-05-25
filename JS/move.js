@@ -51,7 +51,7 @@ let direction = {direction:1}
                 // console.log("collision")
                 if (isCollisionAllowed)
                 {
-                    ConfirmDialog('Do you want to accept the message?', user, player);
+                    ConfirmDialog('Do you want to accept the message?', user, player, token);
                     isCollisionAllowed = false;
                     setTimeout(() => {
                     isCollisionAllowed = true;
@@ -98,7 +98,7 @@ let direction = {direction:1}
                 {
                     if (isCollisionAllowed)
                     {
-                        ConfirmDialog('Do you want to accept the message?', user, player);
+                        ConfirmDialog('Do you want to accept the message?', user, player, token);
                         isCollisionAllowed = false;
                         setTimeout(() => {
                             isCollisionAllowed = true;

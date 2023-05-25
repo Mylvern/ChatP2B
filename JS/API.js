@@ -79,8 +79,8 @@ export async function move(token, x, y)
     }
 
 } 
-export async function getMessages(token){
-    const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/messages.php", {
+export async function getMessages(token, contact){
+    const response = await fetch(`https://edu.pellaux.net/m294/chat-p2b/messages.php?contact=${contact}`, {
         method: "GET",
         headers: {
             "Authorization": `Bearer ${token}`
