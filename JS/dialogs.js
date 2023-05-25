@@ -18,7 +18,8 @@ export function ConfirmDialog(message, user) {
             // $(obj).removeAttr('onclick');                                
             // $(obj).parents('.Parent').remove();
             $('.chat-box').css("display", "block");
-            $("#title")
+            $("#title").html(`
+            Chat with ${user.name}`)
             $(this).dialog("close");
           },
           No: function() {

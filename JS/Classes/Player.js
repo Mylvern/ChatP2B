@@ -4,14 +4,26 @@ export class Player {
     #position
     #width
     #height
+    #keyPress
 
-    constructor (img, name, position, width, height)
+    constructor (img, name, position, width, height, keyPress)
     {
         this.#img = img
         this.#name = name;
         this.#position = position
         this.#width = width
         this.#height = height
+        this.#keyPress = keyPress;
+    }
+
+    get keyPress ()
+    {
+        return this.#keyPress
+    }
+
+    set keyPress (keyPress)
+    {
+        this.#keyPress = keyPress
     }
 
     get name ()

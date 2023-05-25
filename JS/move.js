@@ -1,7 +1,6 @@
 import { getUsers, move } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
-let keyPress = true;
 let isCollisionAllowed = true;
 const DISTANCE_MOVED_ON_KEYPRESS = 7;
 let direction = {direction:1}
@@ -20,15 +19,23 @@ let direction = {direction:1}
         move(token, player.position.x, player.position.y)
         const response = await getUsers()
         const users = response.data.data;
+        let y = 0;
         for (let i = 0; i < users.length - 1; i++) {
-            if (users[i].username !== player.username)
+            if (users[i].username !== player.name)
             {
-                players[i].position.x = users[i].pos_x
-                players[i].position.y = users[i].pos_y
+                players[i].position.x = users[y].pos_x
+                players[i].position.y = users[y].pos_y
+                y++
+                // console.log(`In: `)
+                // console.log(users[i])
             }
             else
             {
-                i--;
+                y++
+                players[i].position.x = users[y].pos_x
+                players[i].position.y = users[y].pos_y
+                y++
+                // i--;
             }
         }
         player.playerMovement(ctx, canvas.width, canvas.height)
@@ -36,7 +43,7 @@ let direction = {direction:1}
             otherPlayer(user, ctx)
             if (player.testCollision(user, user.width / 2))
             {
-                console.log("collision")
+                // console.log("collision")
                 if (isCollisionAllowed)
                 {
                     ConfirmDialog('Do you want to accept the message?', user);
@@ -54,24 +61,28 @@ let direction = {direction:1}
                 controller[e.key].pressed = false  
             }
         })
-
         setInterval(() => {
-            checkPlayerMovement()
-        }, 10)
-
-        async function checkPlayerMovement() {
+            // console.log(players)
+            checkPlayerMovement(players)
+        }, 50)
+        async function checkPlayerMovement(players) {
             const response = await getUsers()
             const users = response.data.data;
+            // console.log(players)
+            let y = 0;
             for (let i = 0; i < users.length - 1; i++) {
-                if (users[i].username !== player.username)
+                if (users[i].username !== player.name)
                 {
-                    console.log(players)
-                    players[i].position.x = users[i].pos_x
-                    players[i].position.y = users[i].pos_y
+                    players[i].position.x = users[y].pos_x
+                    players[i].position.y = users[y].pos_y
+                    y++;
                 }
                 else
                 {
-                    i--;
+                    y++;
+                    players[i].position.x = users[y].pos_x
+                    players[i].position.y = users[y].pos_y
+                    y++;
                 }
             player.playerMovement(ctx, canvas.width, canvas.height)
 
@@ -80,7 +91,6 @@ let direction = {direction:1}
                 otherPlayer(user, ctx)
                 if (user.testCollision(player, user.width / 2))
                 {
-                    console.log("collision")
                     if (isCollisionAllowed)
                     {
                         ConfirmDialog('Do you want to accept the message?', user);
@@ -98,7 +108,7 @@ let direction = {direction:1}
             if(controller[e.key]){    
                 controller[e.key].pressed = true  
             }
-            if (keyPress)
+            if (player.keyPress)
             {
                 if ((controller['w'].pressed && controller['s'].pressed) || (controller['a'].pressed && controller['d'].pressed))
                 {

@@ -33,7 +33,7 @@ export async function getUsers()
         if (response.ok)
         {
             const json = await response.json()
-            return {data: json, error: ""}
+            return {data: json.data, error: ""}
         }
         else
         {
