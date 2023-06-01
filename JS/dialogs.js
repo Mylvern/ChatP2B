@@ -1,10 +1,19 @@
 import { getMessages } from "./API.js";
 import { Messages } from "./Classes/Messages.js";
+import { Player } from "./Classes/Player.js";
 let INDEX = 0;
 
+
+/**
+ * This function was taken online and adjusted.
+ * @param {string} message 
+ * @param {Player} user 
+ * @param {Player} player 
+ * @param {string} token 
+ */
 export function ConfirmDialog(message, user, player, token) {
   console.log(player);
-    const dialog = $('<div></div>').appendTo('body')
+    $('<div></div>').appendTo('body')
       .html('<div><h6>' + message + '?</h6></div>')
       .dialog({
         position: {
@@ -20,13 +29,14 @@ export function ConfirmDialog(message, user, player, token) {
         resizable: true,
         buttons: {
           Yes: async function() {
-            // $(obj).removeAttr('onclick');                                
-            // $(obj).parents('.Parent').remove();
+            // show the chatting box and initialize its title
             $('.chat-box').css("display", "block");
             $("#title").html(`
             Chat with ${user.name}`)
+            // set who the player is talking to
             player.talkingTo = user.id;
 
+            // get all messages the player had with that user, and add them to the chat box
             const result = await getMessages(token, user.id)
             const msgs = result.data;
             msgs.reverse();
@@ -45,6 +55,9 @@ export function ConfirmDialog(message, user, player, token) {
               }
 
             });
+
+            // gets the id for a set interval :
+            // used to update the chatbox with eventual messages received, every second
             const id = setInterval(async () => {
               const result = await getMessages(token, user.id)
               const msgs = result.data;
@@ -67,6 +80,7 @@ export function ConfirmDialog(message, user, player, token) {
             Messages.isCollisionAllowed = false;
             }, 1000);
 
+            // close this dialog and save the setInterval id
             $(this).dialog("close");
             sessionStorage.setItem("id", id);
           },
@@ -86,7 +100,14 @@ export function ConfirmDialog(message, user, player, token) {
       }, 5000)
   };
 
+  /**
+   * Creates a div with the message of the player or the user the player is talking to.
+   * @param {string} msg 
+   * @param {string} type 
+   * @param {Player} player 
+   */
   export function generate_message(msg, type, player) {
+    // index to keep track of how many messages there are.
     INDEX++;
     const div = document.createElement('div');
     div.id = `cm-msg-${INDEX}`;

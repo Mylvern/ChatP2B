@@ -17,6 +17,7 @@ export async function gameHandling(player, token)
     player.width = IMG_WIDTH;
     player.height = IMG_HEIGHT
 
+    // On disconnect, reset all tokens
     $("#disconnect").on("click", () => {
       const cookies = document.cookie.split(';')
       cookies.forEach((cookie) => {
@@ -25,7 +26,7 @@ export async function gameHandling(player, token)
       })
     })
     
-    // Gets users
+    // Gets users and create all the players
     const users = await getUsers();
     users.data.forEach((user) =>{
       if (user.username !== player.name)
@@ -34,8 +35,6 @@ export async function gameHandling(player, token)
         players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT, null, user.id))
       }
     })
-    // const player = new Player(image, connection.data.username, {x:connection.data.pos_x, y:connection.data.pos_y}, IMG_WIDTH, IMG_HEIGHT, true, connection.data.id, "")
-    move(token, player.position.x, player.position.y)
     const img = new Image()
     img.src = player.img
 
@@ -52,22 +51,23 @@ movement(ctx, canvas, player, players, token)
 // Code from here taken online and adjusted 
 // Serves to show the message HTML element
 $(async function(){
-  // const msgs = await getMessages(token, player.talkingTo);
-  // alert(msgs.error)
-  // msgs.data.forEach(element => {
-  //   alert(element)
-  // });
 
+  // On submit do these things
   $("#chat-submit").on("click", async function(e) {
     e.preventDefault();
+    // gets the message from the input
     let msg = $("#chat-input").val(); 
+    // if the message is empty, it does not send it
     if(msg.trim() == ''){
       return false;
     }
+    // generates div containing the message
     generate_message(msg, 'self', player);
   
+    // sends the message
     await sendMessage(token, player.talkingTo, msg)
 
+    // gets all messages and adds the first one to the list of messages
     const result = await getMessages(token, player.talkingTo)
     const msgs = result.data;
     if (msgs[0] !== null && msgs[0] !== undefined)
@@ -77,31 +77,24 @@ $(async function(){
     
   })
   
-  
-  $(".chat-btn").on("click", function() {
-    let value = $(this).attr("chat-value");
-    let name = $(this).html();
-    $("#chat-input").attr("disabled", false);
-    generate_message(name, 'self', player);
-  })
-  
-  $("#chat-circle").on("click", function() {    
-    $("#chat-circle").toggle('scale');
-    $(".chat-box").toggle('scale');
-  })
-  
   $("#chat-input").on("focus", () => {
     player.keyPress = false;
   })
   $("#chat-input").on("blur", () => {
     player.keyPress = true;
   })
+
+  // on close
   $(".chat-box-toggle").on("click", function() {
+    // resets the messages display with the messages id array
     $(".chat-logs").html('');
     Messages.messages = [];
+    // resets who the player is talking to
     player.talkingTo = "";
-    $("#chat-circle").toggle('scale');
+
     $(".chat-box").toggle('scale');
+
+    // resets the id of an interval
     const id = sessionStorage.getItem("id");
     clearInterval(id);
     Messages.isCollisionAllowed = true;
