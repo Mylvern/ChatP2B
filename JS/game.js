@@ -1,7 +1,8 @@
 import { Player } from "./Classes/Player.js";
 import { movement, otherPlayer } from "./move.js";
-import { getUsers, move, sendMessage } from "./API.js";
+import { getUsers, move, sendMessage, getMessages } from "./API.js";
 import { generate_message } from "./dialogs.js";
+import { Messages } from "./Classes/Messages.js";
 
 
 export async function gameHandling(player, token)
@@ -56,17 +57,23 @@ $(async function(){
   // msgs.data.forEach(element => {
   //   alert(element)
   // });
-  let messages = [];
 
-  $("#chat-submit").on("click", function(e) {
+  $("#chat-submit").on("click", async function(e) {
     e.preventDefault();
     let msg = $("#chat-input").val(); 
     if(msg.trim() == ''){
       return false;
     }
-    generate_message(msg, 'self', player, messages);
+    generate_message(msg, 'self', player);
   
-    sendMessage(token, player.talkingTo, msg)
+    await sendMessage(token, player.talkingTo, msg)
+
+    const result = await getMessages(token, player.talkingTo)
+    const msgs = result.data;
+    if (msgs[0] !== null && msgs[0] !== undefined)
+    {
+        Messages.messages.push(msgs[0].id)
+    }
     
   })
   
@@ -75,7 +82,7 @@ $(async function(){
     let value = $(this).attr("chat-value");
     let name = $(this).html();
     $("#chat-input").attr("disabled", false);
-    generate_message(name, 'self', player, messages);
+    generate_message(name, 'self', player);
   })
   
   $("#chat-circle").on("click", function() {    
@@ -94,6 +101,9 @@ $(async function(){
     player.talkingTo = "";
     $("#chat-circle").toggle('scale');
     $(".chat-box").toggle('scale');
+    const id = sessionStorage.getItem("id");
+    clearInterval(id);
+    Messages.isCollisionAllowed = true;
   })
   
 })

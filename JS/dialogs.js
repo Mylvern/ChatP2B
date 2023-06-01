@@ -1,4 +1,5 @@
 import { getMessages } from "./API.js";
+import { Messages } from "./Classes/Messages.js";
 let INDEX = 0;
 
 export function ConfirmDialog(message, user, player, token) {
@@ -29,18 +30,46 @@ export function ConfirmDialog(message, user, player, token) {
             const result = await getMessages(token, user.id)
             const msgs = result.data;
             msgs.reverse();
-            const messages = []
             msgs.forEach(element => {
-              if (element.receiver === player.id)
+              if (!Messages.messages.includes(element.id))
               {
-                generate_message(element.message, "user", player, messages)
+                if (element.receiver === player.id)
+                {
+                  generate_message(element.message, "user", player)
+                }
+                else
+                {
+                  generate_message(element.message, "self", player)
+                }
+                Messages.messages.push(element.id)
               }
-              else
-              {
-                generate_message(element.message, "self", player, messages)
-              }
+
             });
+            const id = setInterval(async () => {
+              const result = await getMessages(token, user.id)
+              const msgs = result.data;
+              msgs.reverse();
+              msgs.forEach(element => {
+                if (!Messages.messages.includes(element.id))
+                {
+                  alert(element.id)
+                  if (element.receiver === player.id)
+                  {
+                    generate_message(element.message, "user", player)
+                  }
+                  else
+                  {
+                    generate_message(element.message, "self", player)
+                  }
+                  Messages.messages.push(element.id)
+                }
+  
+              });
+            Messages.isCollisionAllowed = false;
+            }, 1000);
+
             $(this).dialog("close");
+            sessionStorage.setItem("id", id);
           },
           No: function() {
             $(this).dialog("close");
@@ -48,12 +77,17 @@ export function ConfirmDialog(message, user, player, token) {
         },
         close: function(event, ui) {
           $(this).remove();
+          setTimeout(() => {
+            Messages.isCollisionAllowed = true;
+        }, 2500)
         }
       });
-      setTimeout(() => {dialog.remove()}, 5000)
+      setTimeout(() => {
+        $(this).dialog("close");
+      }, 5000)
   };
 
-  export function generate_message(msg, type, player, messages) {
+  export function generate_message(msg, type, player) {
     INDEX++;
     const div = document.createElement('div');
     div.id = `cm-msg-${INDEX}`;
@@ -68,7 +102,6 @@ export function ConfirmDialog(message, user, player, token) {
     content.setAttribute('class', 'cm-msg-text');
     content.textContent = msg;
     div.appendChild(content);
-    messages.push(div);
     $(".chat-logs").append(div);
     $("#cm-msg-"+INDEX).hide().fadeIn(300);
     if(type == 'self'){

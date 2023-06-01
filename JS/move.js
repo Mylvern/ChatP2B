@@ -1,7 +1,8 @@
 import { getUsers, move } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
-let isCollisionAllowed = true;
+import {Messages} from "./Classes/Messages.js";
+Messages.isCollisionAllowed = true;
 const DISTANCE_MOVED_ON_KEYPRESS = 15;
 let direction = {direction:1}
     
@@ -49,13 +50,10 @@ let direction = {direction:1}
             if (player.testCollision(user, user.width / 2))
             {
                 // console.log("collision")
-                if (isCollisionAllowed)
+                if (Messages.isCollisionAllowed)
                 {
                     ConfirmDialog('Do you want to accept the message?', user, player, token);
-                    isCollisionAllowed = false;
-                    setTimeout(() => {
-                    isCollisionAllowed = true;
-                    }, 5000)
+                    Messages.isCollisionAllowed = false;
                 }
             }
             })
@@ -69,7 +67,7 @@ let direction = {direction:1}
         setInterval(() => {
             // console.log(players)
             checkPlayerMovement(players)
-        }, 50)
+        }, 500)
         async function checkPlayerMovement(players) {
             const response = await getUsers()
             const users = response.data;
@@ -96,13 +94,10 @@ let direction = {direction:1}
                 otherPlayer(user, ctx)
                 if (user.testCollision(player, user.width / 2))
                 {
-                    if (isCollisionAllowed)
+                    if (Messages.isCollisionAllowed)
                     {
                         ConfirmDialog('Do you want to accept the message?', user, player, token);
-                        isCollisionAllowed = false;
-                        setTimeout(() => {
-                            isCollisionAllowed = true;
-                        }, 5000)
+                        Messages.isCollisionAllowed = false;
                     }
                 }
             })
