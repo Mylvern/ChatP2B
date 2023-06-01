@@ -98,6 +98,7 @@ $(async function(){
   })
   $(".chat-box-toggle").on("click", function() {
     $(".chat-logs").html('');
+    Messages.messages = [];
     player.talkingTo = "";
     $("#chat-circle").toggle('scale');
     $(".chat-box").toggle('scale');

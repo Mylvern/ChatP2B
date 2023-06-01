@@ -52,7 +52,6 @@ export function ConfirmDialog(message, user, player, token) {
               msgs.forEach(element => {
                 if (!Messages.messages.includes(element.id))
                 {
-                  alert(element.id)
                   if (element.receiver === player.id)
                   {
                     generate_message(element.message, "user", player)

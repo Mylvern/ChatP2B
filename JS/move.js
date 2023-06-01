@@ -17,7 +17,6 @@ let direction = {direction:1}
 
         document.addEventListener("keydown",async (e) => { 
         moveMainCharacter(e)
-        move(token, player.position.x, player.position.y)
         const response = await getUsers()
         const error = response.error; 
         const users = response.data;
@@ -63,6 +62,7 @@ let direction = {direction:1}
             if(controller[e.key]){    
                 controller[e.key].pressed = false  
             }
+        move(token, player.position.x, player.position.y)
         })
         setInterval(() => {
             // console.log(players)
