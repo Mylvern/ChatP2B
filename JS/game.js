@@ -27,8 +27,9 @@ export async function gameHandling(player, token)
     // Gets users
     const users = await getUsers();
     users.data.forEach((user) =>{
-      if (user.username !== player.username)
+      if (user.username !== player.name)
       {
+        console.log(`${user.username} !== ${player.name}`)
         players.push(new Player(imageList[Math.round(Math.random()* 5) ], user.username, {x:user.pos_x, y:user.pos_y}, IMG_WIDTH, IMG_HEIGHT, null, user.id))
       }
     })
