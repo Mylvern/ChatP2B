@@ -1,3 +1,13 @@
+/*
+    Authors : Theo Neusser | Bastien Schneider
+    Project : Chat P2B
+    Description : handles the different dialogs, like the dialog box asking whether the player wants to talk with another player, and the generate message function
+    Date of beginning : 27.04.2023
+    Date of end : 08.06.2023
+    File : dialogs.js
+    Version : 1
+*/
+
 import { getMessages } from "./API.js";
 import { Messages } from "./Classes/Messages.js";
 import { Player } from "./Classes/Player.js";

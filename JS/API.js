@@ -1,3 +1,19 @@
+/*
+    Authors : Theo Neusser | Bastien Schneider
+    Project : Chat P2B
+    Description : API script, contains all the functions that call the API
+    Date of beginning : 27.04.2023
+    Date of end : 08.06.2023
+    File : API.js
+    Version : 1
+*/
+
+/**
+ * Connects the user
+ * @param {string} username 
+ * @param {string} password 
+ * @returns 
+ */
 export async function connect(username, password)
 {
     const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/signin.php", {
@@ -26,6 +42,11 @@ export async function connect(username, password)
     
 }
 
+/**
+ * Gets a single user by id
+ * @param {Number} id 
+ * @returns 
+ */
 export async function getUser(id)
 {
     const response = await fetch(`https://edu.pellaux.net/m294/chat-p2b/users.php?id=${id}`)
@@ -46,6 +67,11 @@ export async function getUser(id)
         throw new Error(ex);
     }
 }
+
+/**
+ * Gets all users
+ * @returns 
+ */
 export async function getUsers()
 {
     const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/users.php")
@@ -67,6 +93,13 @@ export async function getUsers()
     }
 }
 
+/**
+ * Sends the new player's x and y values to the API
+ * @param {string} token token to make the call possible 
+ * @param {Number} x 
+ * @param {Number} y 
+ * @returns 
+ */
 export async function move(token, x, y)
 {
     const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/move.php", {
@@ -99,6 +132,13 @@ export async function move(token, x, y)
     }
 
 } 
+
+/**
+ * Gets messages with the given contact
+ * @param {string} token token to make the call
+ * @param {string} contact id of the contact
+ * @returns 
+ */
 export async function getMessages(token, contact){
     const response = await fetch(`https://edu.pellaux.net/m294/chat-p2b/messages.php?contact=${contact}`, {
         method: "GET",
@@ -125,6 +165,14 @@ export async function getMessages(token, contact){
         throw new Error(ex)
     }
 }
+
+/**
+ * Sends message to the given contact
+ * @param {string} token token to make the call
+ * @param {string} contact id of the contact to send the message to
+ * @param {string} message message to send
+ * @returns 
+ */
 export async function sendMessage(token, contact, message)
 {
     const response = await fetch("https://edu.pellaux.net/m294/chat-p2b/messages.php", {

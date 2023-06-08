@@ -1,3 +1,12 @@
+/*
+    Authors : Theo Neusser | Bastien Schneider
+    Project : Chat P2B
+    Description : Move Script, handles the players' movement
+    Date of beginning : 27.04.2023
+    Date of end : 08.06.2023
+    File : move.js
+    Version : 1
+*/
 import { getUsers, move } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { ConfirmDialog } from "./dialogs.js";
@@ -69,6 +78,7 @@ export async function movement(ctx, canvas, player, players, token)
         if(controller[e.key]){    
             controller[e.key].pressed = false  
         }
+
         move(token, player.position.x, player.position.y)
     })
     setInterval(() => {
@@ -161,7 +171,7 @@ export async function movement(ctx, canvas, player, players, token)
 }
 
 /**
- * 
+ * Draws the other players with their names over their heads
  * @param {Player} player 
  * @param {CanvasRenderingContext2D} ctx 
  */

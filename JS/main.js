@@ -1,13 +1,29 @@
+/*
+    Authors : Theo Neusser | Bastien Schneider
+    Project : Chat P2B
+    Description : Main script, handles the connection and switching to the game, as well as handling eventual cookies
+    Date of beginning : 27.04.2023
+    Date of end : 08.06.2023
+    File : main.js
+    Version : 1
+*/
+
 import { connect, getUser } from "./API.js";
 import { Player } from "./Classes/Player.js";
 import { gameHandling } from "./game.js";
 
 const token = document.cookie.split(';')[0].split('=')[1]
+// if the token defined, we don't need to ask for the user's info
 if (token !== undefined)
 {
+  // switch from the connection page to the game page
   $("#game-page").css("display", "block");
   $("#connection-page").css("display", "none");
+
+  // gets the image from the cookies
   const image = document.cookie.split(';')[2].split('=')[1]
+
+  // gets the player's info
   const result = await getUser(document.cookie.split(';')[1].split('=')[1])
   const player = new Player(image, result.data.username, {x:result.data.pos_x, y:result.data.pos_y}, 0, 0, true, result.data.id, "")
   gameHandling(player, token)

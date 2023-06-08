@@ -1,10 +1,25 @@
+/*
+    Authors : Theo Neusser | Bastien Schneider
+    Project : Chat P2B
+    Description : Game script, handles everything in the game after the connection
+    Date of beginning : 27.04.2023
+    Date of end : 08.06.2023
+    File : game.js
+    Version : 1
+*/
+
 import { Player } from "./Classes/Player.js";
 import { movement, otherPlayer } from "./move.js";
-import { getUsers, move, sendMessage, getMessages } from "./API.js";
+import { getUsers, sendMessage, getMessages } from "./API.js";
 import { generate_message } from "./dialogs.js";
 import { Messages } from "./Classes/Messages.js";
 
 
+/**
+ * Main function handling the game
+ * @param {Player} player Player created before
+ * @param {string} token Token given on connection
+ */
 export async function gameHandling(player, token)
 {
     // Constants
